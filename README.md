@@ -1,5 +1,7 @@
 # StarClash · 牛熊对战美术与网页协作版
 
+**版权与使用**　StarClash 允许个人本地学习、修改和参与项目协作。商业使用及另行发布等用途请先查看[项目授权范围](LICENSE.md)。[MIT 许可](third-party-licenses/three.js.txt)仅适用于 Three.js。
+
 请先完整解压到一个新目录。直接双击 StarClash.html 就能试玩，游戏使用模拟行情，不需要服务器账号。
 
 ## 从哪里开始

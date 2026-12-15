@@ -1,0 +1,7 @@
+node_modules/
+shots/
+dist/
+*.blend[0-9]*
+__pycache__/
+ClashFilm/Alloy/render/
+ClashFilm/Alloy/proof/

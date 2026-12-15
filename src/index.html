@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060916">
+<title>星际对决 · 牛熊之战 | STARCLASH Eclipse</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--green:#48ffb0;--red:#ff575b;--gold:#f3d59c;--muted:#a3b1c8;--safe:max(3.65vw,env(safe-area-inset-left),env(safe-area-inset-right));--scale:min(1vw,1.85vh);--pad:clamp(13px,2.1vw,44px)}
+body{margin:0;color:#eef5ff;background:#060916;font:14px "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;user-select:none}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid #ffe5ae;outline-offset:2px}
+button:hover{color:white;background:#d1e8ff12}
+button:active{transform:scale(.965)}
+button svg{width:21px;height:21px;display:block;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:1.65}
+[hidden]{display:none!important}
+#space,.veil,#loader{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.veil{background:linear-gradient(180deg,#030514ed 0,rgba(3,6,19,.76) 6%,transparent 22%,transparent 70%,rgba(4,6,16,.28) 79%,#040716ec 96%)}
+#loader{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#16243b 0,#030712 62%);z-index:5;letter-spacing:.2em;color:#b7c5d9}
+#loader strong{font-style:italic;font-size:clamp(20px,2.75vw,46px);letter-spacing:.14em;color:var(--gold);margin-bottom:14px}
+#loader span{font-size:13px}
+header{position:fixed;top:max(3.45vh,env(safe-area-inset-top));left:var(--safe);right:var(--safe);display:flex;align-items:center;pointer-events:none;filter:drop-shadow(0 3px 8px #020615)}
+.fighter{display:flex;align-items:center;flex:1;min-width:0;gap:calc(.94 * var(--scale));--tint:var(--green);--deep:#029878}
+.fighter.right{--tint:var(--red);--deep:#cf1a33;flex-direction:row-reverse}
+.crest{width:calc(5.96 * var(--scale));filter:drop-shadow(0 0 15px color-mix(in srgb,var(--tint) 23%,transparent))}
+.crest svg{display:block}
+.stats{flex:1;min-width:0}
+.line{display:flex;align-items:baseline;gap:1em;padding-inline:1.12em;white-space:nowrap}
+.right .line{flex-direction:row-reverse}
+.line b{font-size:clamp(16px,1.77 * var(--scale),38px);font-weight:900;letter-spacing:.075em;display:inline-block;transform:skewX(-9deg);color:#fff}
+.right b{transform:skewX(9deg)}
+.line em{color:var(--tint);letter-spacing:.24em;font:bold italic clamp(10px,.85 * var(--scale),19px) Arial}
+.line span{margin-left:auto;color:#c7d2e4;letter-spacing:.04em;font-size:clamp(11px,1.04 * var(--scale),20px)}
+.right span{margin-left:0;margin-right:auto}
+.line output{font:bold italic 1.32em Arial;color:white}
+.meter{height:clamp(10px,1.14 * var(--scale),25px);margin:.44em 0 .35em;position:relative;transform:skewX(28deg);background:#090f21d1;box-shadow:0 0 0 1px #8598b281,0 0 14px color-mix(in srgb,var(--deep) 38%,transparent);padding:2px}
+.right .meter{transform:scaleX(-1) skewX(28deg)}
+.meter i{display:block;height:100%;background:linear-gradient(0deg,#03061212 44%,#fff2 50%,#ffffff78),linear-gradient(90deg,var(--deep),var(--tint));box-shadow:0 0 10px var(--deep);width:50%;border-right:3px solid white}
+.meter:after{content:"";position:absolute;inset:1px;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1.5px),#030918b3 calc(5% - 1.5px) 5%)}
+.clock{position:relative;width:calc(12.15 * var(--scale));text-align:center;flex:none;padding-top:.1em}
+.clock svg{position:absolute;top:-7%;width:120%;left:-10%;height:134%;overflow:visible;z-index:-1}
+#seconds{font:900 italic clamp(39px,4.4 * var(--scale),96px)/.97 Arial;letter-spacing:-.04em;display:block;margin-left:-.06em;color:#fff;text-shadow:0 0 .34em #bdd8ff40}
+.closing #seconds{color:#ffae70;text-shadow:0 0 .4em #ff674a8a}
+#round{font:bold clamp(10px,.88 * var(--scale),18px) Arial;letter-spacing:.16em;color:var(--gold)}
+.console{position:fixed;bottom:0;left:0;width:100%;display:flex;align-items:center;padding:clamp(12px,3vh,45px) var(--safe) max(3.6vh,env(safe-area-inset-bottom));gap:var(--pad);background:linear-gradient(180deg,#070c1bc4,#040713f7);backdrop-filter:blur(14px);border-top:1px solid #99add84d}
+.console:before{content:"";position:absolute;top:-1px;left:4%;width:92%;height:1px;background:linear-gradient(90deg,transparent,#7fffd433,transparent 30%,#f4dda698,transparent 70%,#ff847633,transparent)}
+.gem{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);width:120px;height:18px}
+.market{flex-shrink:0}
+.market button{display:flex;align-items:center;gap:.58em;border-radius:4px;font-size:clamp(13px,1.12vw,23px)}
+.coin{font-weight:600;background:#f39a2a;color:white;text-align:center;width:1.38em;line-height:1.38;border-radius:50%;transform:rotate(12deg);display:inline-block}
+.market strong{font-family:Arial;letter-spacing:.04em}
+.market small{padding:.14em .55em;color:#efcb8d;background:#ffc16f12;border:1px solid #f3d09c47;border-radius:3px;font-size:clamp(10px,.81vw,16px);letter-spacing:.04em}
+.market button svg{color:#a8b4c9;width:1em;height:1em}
+.quote{display:flex;gap:.64em;align-items:baseline;margin-top:.4em}
+#price{white-space:nowrap;font:700 clamp(23px,2.28vw,48px)/1.12 Arial;letter-spacing:.006em}
+#change{font:bold clamp(12px,1vw,22px) Arial;color:var(--muted);min-width:5.2em}
+.chart{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--pad);font-size:clamp(12px,.99vw,21px)}
+.chart canvas{width:100%;min-width:0;height:clamp(48px,8.5vh,102px);display:block}
+.baseline{color:var(--muted);white-space:nowrap}
+#open{display:block;margin-top:.54em;font:bold 1.2em Arial;color:#e0e6ef}
+.control{border-left:1px solid #c1d4f233;padding-left:var(--pad);flex-shrink:0}
+.control>span{display:block;color:#afbbd1;font-size:clamp(12px,.93vw,18px);letter-spacing:.08em;margin-bottom:.56em}
+.switch{display:flex;gap:3px;background:#161c2eaa;border:1px solid #a2b3d339;border-radius:7px;padding:3px}
+.switch button{font-weight:600;font-size:clamp(13px,1.03vw,23px);padding:.48em .95em;border-radius:4px;color:#c0cade;white-space:nowrap;display:flex;align-items:center;gap:.32em}
+.switch button svg{width:1.04em;height:1.04em;stroke-width:2.3}
+[data-mode=bull] svg{color:var(--green)}
+[data-mode=bear] svg{color:var(--red)}
+.switch button[aria-pressed=true]{color:#fff0d2;background:linear-gradient(135deg,#634f35,#322d2a);box-shadow:inset 0 0 0 1px #f5d397a8}
+.switch [data-mode=bull][aria-pressed=true]{color:var(--green);background:#16644780;box-shadow:inset 0 0 0 1px #36eea5ab}
+.switch [data-mode=bear][aria-pressed=true]{color:#ff9296;background:#9c243e66;box-shadow:inset 0 0 0 1px #ff636b80}
+.tools{display:flex;align-items:center;gap:.46em}
+.tools button{width:clamp(35px,3vw,55px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1px solid #acbdd548;color:#d7dfed}
+.tools button:hover{border-color:var(--gold);color:var(--gold)}
+.tools button svg{width:48%;height:48%}
+#pinUI{display:flex;align-items:center;justify-content:center;gap:.55em;width:auto;aspect-ratio:auto;min-height:26px;padding:0 .3em;border:0;border-radius:5px;font-size:clamp(12px,.93vw,18px);white-space:nowrap}
+#pinUI i{display:flex;align-items:center;width:2.42em;height:1.34em;padding:0 .18em;border-radius:1em;background:#47546b;box-shadow:inset 0 0 0 1px #c8d6ec55}
+#pinUI i:before{content:"";width:.98em;height:.98em;border-radius:50%;background:#f0f4ff}
+#pinUI[aria-checked=true]{color:var(--gold)}
+#pinUI[aria-checked=true] i{justify-content:flex-end;background:linear-gradient(110deg,#c99a58,#ffe0ac)}
+#pinUI[aria-checked=true] i:before{background:#201a12}
+@media(min-width:901px) and (min-height:541px),(max-aspect-ratio:1/1){
+.tools{display:grid;grid-template-columns:repeat(3,auto);gap:3px .46em}
+#pinUI{grid-column:1/-1}
+}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on,#pause[aria-pressed=true] .off,#pause[aria-pressed=false] .on{display:none}
+#verdict,#paused,dialog{color:white;text-align:center;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2}
+#verdict,#paused{width:100%;padding:2.2em 0 2.8em;background:linear-gradient(90deg,transparent,#050817d9 39%,#050817d9 61%,transparent);pointer-events:none}
+#verdict b,#paused b{display:block;font-size:clamp(36px,4.75vw,94px);letter-spacing:.095em;transform:skewX(-10deg);text-shadow:0 2px 24px #000;color:var(--accent,var(--gold))}
+#next{color:#d4daed}
+#paused button,dialog button{pointer-events:auto;color:#19180f;background:linear-gradient(110deg,#f5dfb8,#cfa567);padding:.65em 1.8em;border-radius:4px;margin-top:1em;font-weight:bold}
+dialog{margin:0;width:min(380px,90vw);background:#0c1324;border:1px solid #998467;border-radius:9px;padding:24px 28px;box-shadow:0 0 70px #0008}
+dialog h2{margin:0;color:var(--gold);letter-spacing:.11em}
+dialog p{color:#d1dbee;text-align:left;line-height:1.72;margin:.9em 0 0}
+dialog::backdrop{background:#020615a8}
+@media(max-width:1120px){
+:root{--pad:1.6vw}
+.tools{gap:.33em}.switch button{padding:.5em .74em}
+}
+@media(max-width:900px){
+:root{--safe:3vw}
+.tools{position:absolute;bottom:calc(100% + 11px);right:var(--safe)}
+.tools button{background:#05091299}
+.line{gap:.45em;padding-inline:.35em}.line em{display:none}.control{padding-left:1.5vw}
+}
+@media(max-aspect-ratio:1/1){
+:root{--scale:1.22vw;--safe:4vw;--pad:2.9vw}
+.console{display:grid;grid-template-columns:1fr auto;padding-top:2.5vh}
+.chart{grid-row:2;grid-column:1/3;display:block}.chart canvas{height:min(7vh,74px)}
+.baseline{position:absolute;top:calc(2.5vh + 3px);right:var(--safe);text-align:right}
+.control{border:0;padding:0}
+.switch button{padding:.55em 1.08em;flex:1;justify-content:center}
+.tools{position:static;grid-column:2;grid-row:3;justify-self:end}
+.control{grid-column:1/2;display:block;align-self:end}
+.tools button{background:transparent}
+header{top:max(4.3vh,env(safe-area-inset-top));align-items:center}
+.crest{width:9vw}.line b{font-size:clamp(12px,3.44vw,22px);letter-spacing:.04em}
+.line span{position:absolute;top:100%;left:10vw;margin:0;font-size:11px}
+.right .line span{right:10vw;left:auto}.clock{width:17vw}
+#seconds{font-size:clamp(34px,8.35vw,60px)}
+#round{font-size:10px;letter-spacing:.03em}.meter{margin-top:.32em}
+}
+@media(max-width:550px){
+.switch button{padding:.54em .69em}.tools button{width:33px}.tools{gap:4px}
+}
+@media(max-width:367px){
+.switch button{padding:.54em .48em}.tools button{width:30px}
+.line b{font-size:11px}.clock{width:20vw}.crest{width:8vw}
+}
+@media(max-height:540px) and (orientation:landscape){
+:root{--safe:max(2.5vw,env(safe-area-inset-left),env(safe-area-inset-right));--scale:1.78vh}
+header{top:2.3vh}.line b{font-size:15px}.line span{font-size:10px}.meter{margin:3px 0;height:9px}
+#seconds{font-size:8.4vh}#round{font-size:9px;letter-spacing:.07em}.clock{width:22vh}
+.console{padding-block:2.15vh}.tools{position:static;display:flex}.tools button{width:30px}
+#price{font-size:20px}.quote{margin-top:.25em}.market button{font-size:12px}
+.switch button{padding:.5em .65em;font-size:12px}.control>span{display:none}.chart canvas{height:11vh}
+.baseline{font-size:10px}#change{font-size:11px}.gem{width:75px}
+#paused{padding:.7em 0}
+}
+@media(max-height:540px) and (max-width:810px) and (orientation:landscape){
+.tools{position:absolute;bottom:calc(100% + 8px)}.switch button{padding:.48em}.chart{gap:4px}
+}
+body{background:#000;--green:#53fe46;--red:#ff4541}
+#screen{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100vh * 1672 / 941));height:min(100vh,calc(100vw * 941 / 1672));overflow:hidden;touch-action:none}
+#screen canvas,#screen img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#opening{position:absolute;inset:0;margin:auto;width:100%;aspect-ratio:16/9;pointer-events:none;container-type:inline-size}
+@media(max-aspect-ratio:16/9){
+  #screen{width:100vw;height:100%;max-height:180vw;top:-4vh}
+  #screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#000,transparent 8%,transparent 92%,#000)}
+}
+#opening strong,#opening b{position:absolute;left:50%;transform:translate(-50%,-50%) skew(-14deg) scaleX(1.25);font:1000 italic 5.3cqw/1 Arial,sans-serif;background:linear-gradient(#fff,#869298 30%,#fff 49%,#1e2933 56%,#fff 90%);background-clip:text;color:transparent;-webkit-text-stroke:.07cqw #fff;filter:drop-shadow(-.18cqw .2cqw .45cqw #31ff35) drop-shadow(.22cqw .15cqw .49cqw red)}
+#opening strong{top:64%}#opening b{top:87%}
+#loader{background:#010403}
+.console,header,.veil{opacity:0;pointer-events:none;transition:opacity .18s}
+.controls .console,.console:focus-within{pointer-events:auto;opacity:1}
+.controls header,.controls .veil,body:not(.result):has(.console:focus-within) header{opacity:1}
+body.result header,body.result .veil{opacity:0;transition:none}
+body:not(.controls) #screen{cursor:none}
+#verdict{top:max(9vh,calc(50vh - 22.8vw));padding:0;background:none;text-shadow:0 2px 7px #01020b;animation:salute .38s ease-out both}
+#verdict b{display:inline-block;color:#fff;font-size:clamp(20px,min(5.2vh,6vw),70px);font-weight:900;letter-spacing:.09em;text-shadow:0 2px 3px #030413,0 0 24px var(--accent)}
+#verdict b::before,#verdict b::after{content:'';display:inline-block;width:min(9vw,115px);height:2px;margin:0 .47em;vertical-align:middle;background:linear-gradient(90deg,transparent,var(--accent) 80%,white)}
+#verdict b::after{transform:rotate(180deg)}
+#summary{display:block;margin:.28em 0 0;font-size:clamp(12px,min(2vh,3.6vw),22px);color:var(--accent)}
+#next{display:none}
+.controls #next{display:block;margin-top:.28em;font-size:12px}
+@media(max-aspect-ratio: 4/3){#verdict{top:calc(50vh - 27vw)}}
+@keyframes salute{from{opacity:0;filter:blur(3px);translate:0 -8px}to{opacity:1;filter:none;translate:0}}
+@media(prefers-reduced-motion:reduce){#verdict{animation:none}}
+</style>
+</head>
+<body>
+<main id="screen">
+<canvas id="space" aria-label="赛博牛熊对战"></canvas>
+<div id="opening"><img id="duelArt" src="faceoff.__REV__.webp" alt="牛熊对峙" fetchpriority="high" draggable="false"><strong>PK</strong><b>BTC.VIP</b></div>
+</main>
+<div class="veil"></div>
+<header>
+<div class="fighter"><div class="crest" id="bull"></div><div class="stats">
+<div class="line"><b>苍星牛族</b><em>TAURUS</em><span><output id="bullWins">0</output> 胜</span></div>
+<div class="meter"><i id="up"></i></div></div></div>
+<div class="clock">
+<svg viewBox="0 0 200 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#a88350" stop-opacity="0"/><stop offset=".66" stop-color="#f7d395"/><stop offset="1" stop-color="#aa7c40"/></linearGradient></defs>
+<path d="M8 0 44 81 100 109 156 81 192 0" fill="#040a1acc" stroke="url(#gold)" stroke-width="1.5"/>
+<path d="M5 34 30 82 71 102 37 80ZM195 34 170 82 129 102 163 80Z" fill="url(#gold)"/>
+<path d="M100 101 106 109 100 117 94 109Z" fill="#ffe6ae"/>
+</svg>
+<span id="seconds">60</span><span id="round">第 01 局</span>
+</div>
+<div class="fighter right"><div class="crest" id="bear"></div><div class="stats">
+<div class="line"><b>赤烬熊族</b><em>URSA</em><span><output id="bearWins">0</output> 胜</span></div>
+<div class="meter"><i id="down"></i></div></div></div>
+</header>
+<section id="verdict" role="status" hidden><b id="winner"></b><span id="summary"></span><span id="next"></span></section>
+<section id="paused" hidden><b>已暂停</b><button id="resume">继续对战</button></section>
+<div class="console">
+<svg class="gem" viewBox="0 0 120 18" aria-hidden="true"><path fill="#f4dcaa" d="M0 9 50 8 54 11ZM120 9 70 8 66 11ZM60 2 65 9 60 16 55 9Z"/></svg>
+<div class="market">
+<button id="rules" aria-label="模拟行情与对战规则" title="对战规则"><span class="coin">₿</span><strong>BTC/USDT</strong><small>模拟行情</small><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.5"/></svg></button>
+<div class="quote"><span id="price"></span><span id="change"></span></div>
+</div>
+<div class="chart"><canvas id="graph" aria-label="本局模拟价格走势，虚线为开盘价"></canvas><div class="baseline">开盘价<span id="open"></span></div></div>
+<div class="control"><span id="controlLabel">模拟胜负</span><div class="switch" role="group" aria-label="控制模拟行情结果">
+<button data-mode="auto" aria-pressed="true">自动</button>
+<button data-mode="bull" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 16 16 3m-10 0h10v10"/></svg>牛赢</button>
+<button data-mode="bear" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3 4 16 17m-10 0h10V7"/></svg>熊赢</button>
+</div></div>
+<div class="tools">
+<button id="pinUI" role="switch" aria-checked="true">界面常显<i aria-hidden="true"></i></button>
+<button id="pause" aria-label="暂停" aria-pressed="false" title="暂停 / 继续 · 空格"><svg viewBox="0 0 24 24"><path class="off" stroke-width="3.6" d="M8 5v14m8-14v14"/><path class="on" fill="currentColor" d="M6 4 20 12 6 20Z"/></svg></button>
+<button id="sound" aria-label="开启声音" title="声音 · M" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="on" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+<button id="full" aria-label="切换全屏" title="全屏 · F"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
+</div>
+</div>
+<dialog id="info"><h2>星际对决</h2><p>每局 60 秒。收盘价高于开盘价，苍星牛族获胜。低于开盘价，赤烬熊族获胜。价格相同则平局。</p><p>上方能量条随涨跌变化。下方虚线代表开盘价，下一局沿用上一局收盘价。</p><p>关闭「界面常显」后，控制栏会自动隐藏，轻点画面可随时显示或收起。拖动画面可切换观看角度。</p><p>本场使用模拟报价。「自动」随机生成走势，选择「牛赢」或「熊赢」会让本局以相应方向收盘，选择会延续到下一局。</p><button id="close">返回战场</button></dialog>
+<div id="loader"><strong>星际对决</strong><span>正在载入对决</span></div>
+<!-- game -->
+</body></html>
